@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#001D66">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <script src="../js/experience.js"></script>
+  <title>Create an account — SpeedyExchange</title>
+  <meta name="description" content="Create your SpeedyExchange account and sell Apple/iTunes, Steam, Xbox, Google Play, Razer Gold, Amazon and PlayStation gift cards for naira.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23001D66'/%3E%3Cpath d='M18 5 8 18h7l-1 9 10-13h-7z' fill='%23FF5C00'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/site.css">
+  <link rel="stylesheet" href="../css/experience.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-area="auth" data-page="register" data-root="../">
+
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <div>
+        <a href="../index.html"><img class="logo-img" src="../assets/images/logo-light.png" alt="SpeedyExchange"></a>
+        <h2>The rate you see is the rate you get.</h2>
+        <p class="auth-tag">Published rates per dollar. No haggling after you send the card.</p>
+        <ul class="auth-perks">
+          <li>Apple/iTunes, Steam, Xbox, Google Play, Razer Gold, Amazon, PlayStation</li>
+          <li>One person handles your trade, start to finish</li>
+          <li>Withdraw to your Nigerian bank account</li>
+        </ul>
+      </div>
+      <div class="auth-aside-foot">© 2026 SPEEDYEXCHANGE · LAGOS, NIGERIA</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="sub">Two minutes to set up. Then send your first card.</p>
+        <div class="form-error" role="alert"></div>
+        <form id="registerForm" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="firstName">First name</label>
+              <input class="input" id="firstName" name="firstName" type="text" autocomplete="given-name" placeholder="Adaeze" required>
+            </div>
+            <div class="field">
+              <label for="lastName">Surname</label>
+              <input class="input" id="lastName" name="lastName" type="text" autocomplete="family-name" placeholder="Okonkwo" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="0801 234 5678" required>
+          </div>
+          <div class="field">
+            <label for="regPassword">Password</label>
+            <input class="input" id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+            <div class="pw-bar"><i id="pwStrength"></i></div>
+          </div>
+          <div class="field" style="margin-top:18px">
+            <label class="check">
+              <input type="checkbox" id="terms">
+              <span>I agree to the terms of service and privacy policy, and I confirm the cards I sell are mine to sell.</span>
+            </label>
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
+        </form>
+        <div class="auth-sep"><span>or</span></div>
+        <button type="button" class="btn btn-google btn-block" data-google>
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+          Continue with Google
+        </button>
+        <p class="auth-fine">By continuing with Google you agree to the terms of service and privacy policy.</p>
+        <p class="auth-foot">Already have an account? <a href="login.html">Log in</a></p>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-root"></div>
+  <script src="../js/firebase-config.js"></script>
+  <script src="../js/catalog-update.js"></script>
+  <script src="../js/local-store.js"></script>
+  <script src="../js/firebase.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/auth.js"></script>
+</body>
+</html>

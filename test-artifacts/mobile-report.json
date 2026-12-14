@@ -1,0 +1,14 @@
+{
+  "passed": 120,
+  "failed": 0,
+  "widths": [
+    320,
+    375,
+    390,
+    430,
+    768,
+    1280
+  ],
+  "pagesPerWidth": 20,
+  "failures": []
+}

@@ -1,0 +1,47 @@
+/* Appearance and interaction additions. */
+.sx-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
+body>.sx-controls{position:fixed;right:18px;bottom:18px;z-index:150;padding:8px;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm)}
+.topbar{gap:12px;flex-wrap:wrap;min-height:64px;height:auto;padding-top:12px;padding-bottom:12px}
+html[data-theme="light"] body.admin .app-main,html[data-theme="light"] body.admin .topbar{background:#fff}
+.evidence-open{width:140px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper-2);color:var(--ink);cursor:zoom-in;text-align:left}
+.evidence-open img{width:100%;height:100px;object-fit:cover}.evidence-open span{display:block;padding:6px 9px;font-size:12px}
+.evidence-viewer{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#17221d;padding:12px}
+.evidence-viewer img{width:100%;max-width:none;height:auto;display:block;margin:auto}
+.selectable{user-select:all;overflow-wrap:anywhere}.bank-private{border-bottom:1px solid var(--line);padding:12px 0}
+.modal-backdrop{z-index:1000}.modal{max-height:92dvh;overflow:auto}
+html[data-theme="dark"]{--paper:#101914;--paper-2:#19251e;--paper-3:#223329;--ink:#e5f0e9;--ink-2:#b9cbbf;--ink-3:#94aa9c;--line:#354b3e;--line-2:#486253;--green:#81d9b3;--green-600:#66c39b;--green-700:#083226;--green-050:#203f30;--green-100:#2b513d;--accent-050:#3a301d;--red:#ff9b90;--red-050:#462824;--blue:#9bbaff;--blue-050:#24344d;--violet:#c3a7ff;--violet-050:#372b4b}
+html[data-theme="dark"] .topbar,html[data-theme="dark"] body.admin .topbar,html[data-theme="dark"] .site-header{background:var(--paper-2)}
+html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .seg button.active,html[data-theme="dark"] .stepper .st.active .n{background:#116145;color:#fff}
+html[data-theme="dark"] .balance-card{background:linear-gradient(150deg,#062d20,#10563d);color:#eaf2ed}
+html[data-theme="dark"] .avatar{background:#116145;color:#fff}html[data-theme="dark"] .avatar.amber{background:var(--accent);color:#33240a}
+html[data-theme="dark"] .notice.warn{background:var(--accent-050);color:#ffda8a;border-color:#6c572e}
+html[data-theme="dark"] .notice.info{background:var(--blue-050);color:#bad0ff;border-color:#405b88}
+html[data-theme="dark"] body.admin .stat-card.alert{background:var(--paper-2);border-color:#816a38}
+html[data-theme="dark"] .bank-logo{background:#294b38;color:#fff}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--paper-2);color:var(--ink)}
+html[data-theme="dark"] .site-footer{background:#0a130e;color:var(--ink)}
+@media(max-width:700px){.topbar .sx-controls{width:100%;order:5}.topbar>.btn{font-size:12px}.bank-item{flex-wrap:wrap}.bank-item .bi-main{min-width:160px}.evidence-open{width:115px}}
+@media print{.side,.topbar,.sx-controls,.modal-backdrop,.drawer{display:none!important}body[data-area="admin"] .page{display:none!important}}
+
+html[data-theme="dark"] .logo-img{content:url("../assets/images/logo-light.png")}
+/* Public/auth pages use the navy/orange stylesheet as well as dashboard CSS. */
+html[data-theme="dark"]{--white:#101914;--orange-050:#422b20}
+html[data-theme="dark"] :is(.rate-card,.trust-band,.buy-card,.worked-card,.auth-card,.panel,.table-card,.brand-card,.contact-card,.empty-state,.cta-band,.toast,.modal,.main-nav){background:var(--paper-2)}
+html[data-theme="dark"] :is(.sec-head h2,.rr-val b,.rc-foot a,.trust-item b,.buy-card h3,.why-item h3,.we-row .we-label b,.we-row .we-val,.faq-q,.faq-q svg,.auth-card h1,.panel h3,.brand-card .bname,.modal-head h3,.menu-btn){color:var(--ink)}
+html[data-theme="dark"] .btn-outline{color:var(--ink)}
+html[data-theme="dark"] .tbl tr.clickable:hover td{background:var(--paper-3)}
+html[data-theme="dark"] .pill-amber{color:#ffda8a;border-color:#6c572e}
+html[data-theme="dark"] .btn-danger{background:#a3382d;color:#fff}
+
+/* Navy / orange application palette, including light and dark controls. */
+:root{--green:#001D66;--green-600:#123581;--green-700:#001342;--green-050:#EAF0FF;--green-100:#D7E3FF;--accent:#FF8A24;--accent-600:#E66C08;--ink:#14213D;--ink-2:#4B5870;--ink-3:#737F96}
+.balance-card,html[data-theme="dark"] .balance-card{background:linear-gradient(120deg,#001342 0%,#123581 75%,#E66C08 150%);color:#fff}
+.balance-card .b-label,.balance-card .b-pending{color:#D6E3FF}
+.notice.green{background:#EAF0FF;color:#001D66;border-color:#C8D7FC}
+html[data-theme="dark"]{--green:#AFC9FF;--green-600:#95B8FF;--green-700:#102858;--green-050:#1D3154;--green-100:#29456E;--paper:#101724;--paper-2:#182235;--paper-3:#233149;--ink:#E7EEFF;--ink-2:#C1CCE2;--ink-3:#9AAAC6;--line:#36465F;--line-2:#4A5D7B}
+html[data-theme="dark"] .btn-primary,html[data-theme="dark"] .seg button.active,html[data-theme="dark"] .avatar{background:#214B9E;color:#fff}
+html[data-theme="dark"] .notice.green{background:#1D3154;color:#C1D5FF;border-color:#3C5A89}
+.product-only .top{margin:0}.product-only .bname{font-size:18px}.product-only{padding:24px}.mono-logo{flex-shrink:0;font-size:14px}
+
+.brand-symbol{background:#fff!important;color:#001D66!important;border:1px solid #E1E6F0;padding:10px}.brand-symbol svg{width:100%;height:100%;max-width:38px;max-height:38px}.brand-symbol.sm{padding:6px}
+.app-body .btn-wa{background:#FF8A24;color:#14213D}.app-body .btn-wa:hover{background:#F27612;color:#fff}

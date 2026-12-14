@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#001D66">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <script src="js/experience.js"></script>
+  <title>SpeedyExchange — Sell your gift card. Get paid today.</title>
+  <meta name="description" content="SpeedyExchange buys Apple/iTunes, Steam, Xbox, Google Play, Razer Gold, Amazon and PlayStation gift cards in Nigeria. See the rate before you trade — one person handles your trade from the first message to the bank alert.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23001D66'/%3E%3Cpath d='M18 5 8 18h7l-1 9 10-13h-7z' fill='%23FF5C00'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/experience.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-area="public" data-page="home" data-root="">
+
+  <div id="siteHeader"></div>
+
+  <!-- ============ hero ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-eyebrow">Gift cards only · Lagos, Nigeria</div>
+        <h1>Sell your gift card.<br>
+          <span class="swoosh">Get paid today.<svg viewBox="0 0 500 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 16 C 130 8, 320 6, 462 10" fill="none" stroke="#FF5C00" stroke-width="8" stroke-linecap="round"/><path d="M444 2 L484 11 L448 22 Z" fill="#FF5C00"/></svg></span>
+        </h1>
+        <p class="hero-lede">We buy Apple/iTunes, Steam, Xbox, Google Play, Razer Gold, Amazon and PlayStation cards at a rate you can see before you trade. Submit your card securely, track the review in your dashboard, and withdraw approved funds to your bank.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-wa btn-lg" href="dashboard/sell.html">Sell your card →</a>
+          <a class="btn btn-outline btn-lg" href="rates.html">See today's rates</a>
+        </div>
+        <div class="hero-note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>
+          Create an account to submit and track your trade. App installation is optional.
+        </div>
+      </div>
+
+      <div class="rate-card">
+        <div class="rc-head"><b>Today's rates</b><span>● NAIRA PER UNIT</span></div>
+        <div id="heroRates"><div class="rc-row"><div><div class="rr-name muted">Loading rates…</div></div></div></div>
+        <div class="rc-foot"><span id="heroRatesUpdated"></span><a href="rates.html">See all rates →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ orange ticker ============ -->
+  <div class="ticker" id="brandTicker" aria-hidden="true"></div>
+
+  <!-- ============ trust band ============ -->
+  <section class="trust-band">
+    <div class="container">
+      <div class="trust-row">
+        <div class="trust-item">
+          <span class="trust-num">01</span>
+          <b>Rate shown first</b>
+          <p>You see what we pay before you send the card.</p>
+        </div>
+        <div class="trust-item">
+          <span class="trust-num">02</span>
+          <b>Paid after confirmation</b>
+          <p>We pay once the card is confirmed.</p>
+        </div>
+        <div class="trust-item">
+          <span class="trust-num">03</span>
+          <b>Real person on WhatsApp</b>
+          <p>The person who replies handles your trade.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 / cards ============ -->
+  <section class="section" id="cards">
+    <div class="container">
+      <div class="cards-head">
+        <div class="sec-head">
+          <div class="sec-eyebrow">01 / Cards</div>
+          <h2>Gift cards you can sell to us</h2>
+          <p class="sec-sub">We trade gift cards only. That is how we keep our rates sharp and our payouts quick.</p>
+        </div>
+        <div class="card-fan" aria-hidden="true">
+          <div class="mini" style="background:#111112;color:#fff;left:0;top:34px;transform:rotate(-14deg)">Apple/iTunes</div>
+          <div class="mini" style="background:#131313;color:#FF5C00;left:78px;top:12px;transform:rotate(-6deg)">Razer<br>Gold</div>
+          <div class="mini" style="background:#1D2F43;color:#fff;left:156px;top:2px;transform:rotate(2deg)">STEAM</div>
+          <div class="mini" style="background:#167E16;color:#fff;left:234px;top:14px;transform:rotate(9deg)">XBOX</div>
+          <div class="mini" style="background:#fff;color:#001D66;left:308px;top:38px;transform:rotate(16deg);border:1px solid #E2E8F4">Google<br>Play</div>
+        </div>
+      </div>
+      <div class="cards-scroll" id="cardsGrid">
+        <div class="empty-state" style="width:100%">Loading cards…</div>
+      </div>
+      <p class="cards-note">Scroll sideways on small screens to see every card. What we pay for each one is on the <a href="rates.html">rates page</a>. Have a card that is not listed? <a href="https://wa.me/2349165949428" target="_blank" rel="noopener">Send it to us on WhatsApp</a> and we will tell you straight away if we can take it.</p>
+    </div>
+  </section>
+
+  <!-- ============ 02 / sell ============ -->
+  <section class="sec-navy on-navy" id="how">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow">02 / Sell</div>
+        <h2>How selling works</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-col">
+          <span class="step-bignum">01</span><b class="dash"></b>
+          <h3>Check our rates</h3>
+          <p>Check the current rate for your card, country and format on our rates page.</p>
+        </div>
+        <div class="step-col">
+          <span class="step-bignum">02</span><b class="dash"></b>
+          <h3>Upload your card</h3>
+          <p>Open the sell form and enter your e-code or upload clear photos of your physical card.</p>
+        </div>
+        <div class="step-col">
+          <span class="step-bignum">03</span><b class="dash"></b>
+          <h3>Get paid</h3>
+          <p>Once your card is approved, your wallet is credited. Request a withdrawal to your bank account.</p>
+        </div>
+      </div>
+      <div class="steps-cta">
+        <a class="btn btn-wa btn-lg" href="dashboard/sell.html">Sell your card →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 / why us ============ -->
+  <section class="section" id="why">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-eyebrow">04 / Why us</div>
+        <h2>Why people trade with SpeedyExchange</h2>
+      </div>
+      <div class="why-grid">
+        <div class="why-item">
+          <div class="why-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5h6L9.5 22 19 10.5h-6z"/></svg></div>
+          <div>
+            <h3>Fast payout</h3>
+            <p>We pay as soon as your card is confirmed. You are not left waiting for days.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.9 21 11.3a2 2 0 0 1 0 2.8l-6.9 6.9a2 2 0 0 1-2.8 0L2.9 12.6A2 2 0 0 1 2.3 11V4.3a2 2 0 0 1 2-2H11a2 2 0 0 1 1.6.6Z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+          <div>
+            <h3>The rate you see is the rate you get</h3>
+            <p>Our rates page shows what we pay per unit of local face currency for each card, country and format. No haggling after you send the card.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div>
+            <h3>One person, start to finish</h3>
+            <p>The person who replies is the person who handles your trade. You are not passed from agent to agent.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+          <div>
+            <h3>Gift cards only</h3>
+            <p>We do not trade crypto or pay bills. Our whole attention is on cards, so your trade moves faster.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div>
+            <h3>Easy to reach</h3>
+            <p>WhatsApp, phone, Telegram, Instagram, TikTok and X. Use whichever you prefer.</p>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg></div>
+          <div>
+            <h3>Careful with your card</h3>
+            <p>We check every card properly, and we do not share your details with anyone.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 / calculator ============ -->
+  <section class="section sec-dots" id="calculator">
+    <div class="container">
+      <div class="calc-split">
+        <div class="calc-copy">
+          <div class="sec-head">
+            <div class="sec-eyebrow">05 / Calculator</div>
+            <h2>Know what you will get before you send anything</h2>
+            <p class="sec-sub">Pick your card, country, format and amount. The calculator shows the payout at today's rate. Send the quote to WhatsApp when you are ready.</p>
+          </div>
+          <div class="calc-cta">
+            <a class="btn btn-navy btn-lg" href="rates.html#calculator">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+              Open the calculator
+            </a>
+          </div>
+        </div>
+        <div class="worked-card">
+          <div class="we-head">Worked example</div>
+          <div id="workedExample">
+            <div class="we-row"><div class="we-label"><b>Card</b></div><div class="we-val">—</div></div>
+          </div>
+          <div class="we-note">Figures update with the rates page</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 / FAQ ============ -->
+  <section class="section sec-dots" id="faq" style="padding-top:40px">
+    <div class="container">
+      <div class="faq-split">
+        <div class="faq-intro">
+          <div class="sec-head">
+            <div class="sec-eyebrow">07 / FAQ</div>
+            <h2>Questions people ask before they trade</h2>
+          </div>
+          <p class="faq-still">Having trouble? <a href="https://wa.me/2349165949428" target="_blank" rel="noopener">Contact us on WhatsApp</a>. A real person will contact you.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-q" type="button">Which gift cards do you accept?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>We buy Apple/iTunes, Steam, Xbox, Google Play, Razer Gold, Amazon and PlayStation cards. If you have a card that is not on the list, send it to us on WhatsApp and we will tell you if we can take it.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">How do I know the rate I will get?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>The rates page shows what we pay per unit of local face currency for every card, country and format, updated as rates change. When you start a trade, that rate is locked into your trade — it cannot change after you send the card.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">How long does payment take?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>We are active 24/7. Your card is reviewed before approval. Once approved, your wallet is credited and you can request a withdrawal to your bank account.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">What do you need from me to sell a card?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>Your name, phone number and the card itself — the code, or clear photos of the physical card. There is no app to download and no paperwork.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">Can I sell a physical card?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>Yes. Upload clear photos of your physical card through the sell form. We review the card before approving payment.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">What happens if the card is not valid or has already been used?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>We check every card properly before paying. If a card cannot be used, we will tell you why and you will not be charged anything — you only get paid for cards we can confirm.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">What does SpeedyExchange do?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>SpeedyExchange buys gift cards from customers. Sell your card through our secure form, track its review, and withdraw approved funds to your bank. We do not sell gift cards.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">Are there fees or charges?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>Yes, a ₦100 withdrawal fee applies.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">Why do you ask for my name, email and phone number?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>We use the basics to verify trades, send payment confirmations and reach you if something goes wrong with a card. We do not share your details with anyone.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button">How do I reach you if something goes wrong?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div class="faq-a"><p>For customer complaints, contact us on WhatsApp, Telegram or email. A real person will contact you. We are always active, 24/7.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta-sec">
+    <svg class="cta-arrow" viewBox="0 0 100 100" fill="#fff" aria-hidden="true"><path d="M0 38h62V18l38 32-38 32V62H0z"/></svg>
+    <div class="container">
+      <div class="cta-inner">
+        <div>
+          <h2>Ready to trade?</h2>
+          <p class="cta-sub">Check the rate, then send us a message. We will take it from there.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-wa-ink btn-lg" href="https://wa.me/2349165949428" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+            Start on WhatsApp
+          </a>
+          <a class="cta-call" href="tel:+2349165949428">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call 0916 594 9428
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="siteFooter"></div>
+  <div id="toast-root"></div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/catalog-update.js"></script>
+  <script src="js/local-store.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

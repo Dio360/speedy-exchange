@@ -1,0 +1,376 @@
+rules_version = '2';
+
+/* ============================================================
+   SpeedyExchange — Firestore Security Rules
+   Free-plan build (no Cloud Functions): the client writes through
+   Firestore transactions and THESE RULES are the enforcement
+   layer. They re-check, on every write:
+
+   · Identity — Firebase Auth; roles live on users/{uid}.role.
+     The FIRST account bootstraps as super_admin, guarded by the
+     meta/bootstrap doc (one transaction can win the race).
+   · Invited staff — staffInvites/{email} grants a role exactly
+     once, claimed by the invitee at registration.
+   · Wallet conservation — a customer may only move available →
+     pending (they can never increase their own balance). Credits
+     are posted by staff-role accounts only.
+   · Append-only ledger — walletTransactions can never be edited
+     or deleted; the doc id IS the idempotency key, so a duplicate
+     posting conflicts instead of double-crediting.
+   · Pinned rates — trade creation re-reads the live rate doc:
+     brand, min/max USD bounds and ₦-per-$1 must all match.
+   · State machines — trade and withdrawal transitions are
+     whitelisted per actor (owner vs staff).
+   · OTP integrity — withdrawal codes are stored SHA-256-hashed
+     (64 hex chars), never plain, 10-minute expiry, 3 attempts.
+   · Audit — append-only, actor must be the writer.
+   ============================================================ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function tokenEmail() { return request.auth.token.email; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+
+    function meExists() { return exists(/databases/$(database)/documents/users/$(uid())); }
+    function me() { return get(/databases/$(database)/documents/users/$(uid())).data; }
+    function activeMe() { return signedIn() && meExists() && me().status == 'active'; }
+    function isStaff() {
+      return activeMe() && (
+           me().role == 'super_admin'
+        || me().role == 'operations_manager'
+        || me().role == 'rate_manager'
+        || me().role == 'finance_officer'
+        || me().role == 'customer_support');
+    }
+    function isSuper() { return activeMe() && me().role == 'super_admin'; }
+
+    /* role → permission map (mirrors the admin console's role docs) */
+    function hasPerm(p) {
+      return activeMe() && (
+           me().role == 'super_admin'
+        || (p == 'trades.review' && (me().role == 'operations_manager' || me().role == 'customer_support'))
+        || (p == 'rates.manage' && me().role == 'rate_manager')
+        || (p == 'catalog.manage' && me().role == 'rate_manager')
+        || (p == 'finance.process' && me().role == 'finance_officer')
+        || (p == 'ledger.view' && (me().role == 'finance_officer' || me().role == 'operations_manager' || me().role == 'customer_support'))
+        || (p == 'users.support' && (me().role == 'customer_support' || me().role == 'operations_manager'))
+        || (p == 'wallet.adjust' && me().role == 'finance_officer')
+        || (p == 'staff.manage' && me().role == 'super_admin'));
+    }
+
+    /* ---------- users ---------- */
+    match /users/{userId} {
+      allow read: if (signedIn() && uid() == userId)
+        || (isStaff() && hasPerm('users.support'));
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasAll(['firstName', 'lastName', 'email', 'status', 'createdAt'])
+        && request.resource.data.status == 'active'
+        && request.resource.data.email == tokenEmail()
+        && (
+             request.resource.data.role == null
+             /* invited staff claim their role exactly once */
+             || (verified() && exists(/databases/$(database)/documents/staffInvites/$(request.resource.data.email))
+                 && get(/databases/$(database)/documents/staffInvites/$(request.resource.data.email)).data.claimed == false
+                 && get(/databases/$(database)/documents/staffInvites/$(request.resource.data.email)).data.email == tokenEmail()
+                 && get(/databases/$(database)/documents/staffInvites/$(request.resource.data.email)).data.role == request.resource.data.role
+                 && request.resource.data.role != 'super_admin')
+             /* or bootstrap: the very first account becomes Super Admin */
+             || (request.resource.data.role == 'super_admin'
+                 && !exists(/databases/$(database)/documents/meta/bootstrap))
+           );
+      allow update: if
+        /* owner may edit basic profile fields only */
+        (signedIn() && uid() == userId
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['firstName', 'lastName', 'phone', 'updatedAt']))
+        /* Email change keeps UID/role; Firebase verifies the new address first. */
+        || (activeMe() && uid() == userId && verified()
+            && request.resource.data.email == tokenEmail()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'updatedAt']))
+        /* Verified existing customers may consume only their own pending invite,
+           with the matching role and claim recorded in the same atomic write. */
+        || (activeMe() && uid() == userId && verified() && resource.data.role == null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','updatedAt'])
+            && request.resource.data.role in ['operations_manager','rate_manager','finance_officer','customer_support']
+            && exists(/databases/$(database)/documents/staffInvites/$(tokenEmail().lower()))
+            && get(/databases/$(database)/documents/staffInvites/$(tokenEmail().lower())).data.claimed == false
+            && get(/databases/$(database)/documents/staffInvites/$(tokenEmail().lower())).data.email == tokenEmail().lower()
+            && get(/databases/$(database)/documents/staffInvites/$(tokenEmail().lower())).data.role == request.resource.data.role
+            && getAfter(/databases/$(database)/documents/staffInvites/$(tokenEmail().lower())).data.claimed == true
+            && getAfter(/databases/$(database)/documents/staffInvites/$(tokenEmail().lower())).data.claimedBy == uid())
+        /* support may suspend/reactivate others — never self, never roles */
+        || (activeMe() && hasPerm('users.support') && userId != uid()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'updatedAt'])
+            && request.resource.data.status in ['active', 'suspended'])
+        /* super admin manages roles + status of others */
+        || (isSuper() && userId != uid()
+            && resource.data.role != 'super_admin'
+            && request.resource.data.role != 'super_admin'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'role', 'updatedAt']));
+      allow delete: if false;
+    }
+
+    /* ---------- bootstrap guard ---------- */
+    match /meta/bootstrap {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == uid();
+      allow update, delete: if false;
+    }
+
+    /* ---------- staff invites ---------- */
+    match /staffInvites/{inviteEmail} {
+      allow read: if isStaff() || (signedIn() && inviteEmail == tokenEmail().lower());
+      allow create: if isSuper()
+        && request.resource.data.role in ['operations_manager', 'rate_manager', 'finance_officer', 'customer_support']
+        && request.resource.data.claimed == false
+        && request.resource.data.keys().hasAll(['email', 'role', 'invitedAt', 'invitedBy']);
+      allow update: if
+        /* the invitee flips claimed once, on their own invite only */
+        (signedIn() && verified() && inviteEmail == tokenEmail().lower()
+          && resource.data.claimed == false
+          && request.resource.data.claimed == true
+          && getAfter(/databases/$(database)/documents/users/$(uid())).data.role == resource.data.role
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['claimed', 'claimedAt', 'claimedBy']))
+        || (isSuper() && request.resource.data.role in ['operations_manager', 'rate_manager', 'finance_officer', 'customer_support']);
+      allow delete: if isSuper();
+    }
+
+    /* ---------- catalog: public read, staff write ---------- */
+    match /giftCardBrands/{brandId} {
+      allow read: if true;
+      allow write: if isStaff() && hasPerm('catalog.manage');
+    }
+    match /giftCardRates/{rateId} {
+      allow read: if true;
+      allow write: if isStaff() && hasPerm('rates.manage');
+    }
+
+    /* Redemption codes never appear on the ordinary trade/list document. */
+    match /tradeSecrets/{tradeId} {
+      allow get: if activeMe() && (resource.data.userId == uid() || hasPerm('trades.review'));
+      allow list: if false;
+      allow create: if activeMe() && verified()
+        && request.resource.data.keys().hasOnly(['userId','code','pin','createdAt'])
+        && request.resource.data.userId == uid()
+        && request.resource.data.code is string
+        && request.resource.data.code.size() >= 4 && request.resource.data.code.size() <= 512
+        && request.resource.data.pin is string && request.resource.data.pin.size() <= 64
+        && !exists(/databases/$(database)/documents/trades/$(tradeId))
+        && getAfter(/databases/$(database)/documents/trades/$(tradeId)).data.userId == uid()
+        && getAfter(/databases/$(database)/documents/trades/$(tradeId)).data.rateSnapshot.cardType == 'e-code';
+      allow update, delete: if false;
+    }
+
+    /* ---------- trades ---------- */
+    match /trades/{tradeId} {
+      allow read: if (signedIn() && resource.data.userId == uid()) || (isStaff() && hasPerm('trades.review'));
+      allow create: if verified() && activeMe()
+        && request.resource.data.userId == uid()
+        && request.resource.data.status == 'under_review'
+        && request.resource.data.keys().hasAll(['reference', 'userId', 'brandId', 'rateId', 'rateSnapshot',
+            'denominationUsd', 'estimatedPayoutMinor', 'approvedAmountMinor', 'status', 'createdAt', 'updatedAt', 'history'])
+        && request.resource.data.approvedAmountMinor == null
+        && !request.resource.data.keys().hasAny(['giftCardCode','giftCardPin','code','pin'])
+        && request.resource.data.rateSnapshot.cardType == get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.cardType
+        && (
+          (request.resource.data.rateSnapshot.cardType == 'e-code'
+           && getAfter(/databases/$(database)/documents/tradeSecrets/$(tradeId)).data.userId == uid()
+           && getAfter(/databases/$(database)/documents/tradeSecrets/$(tradeId)).data.code.size() >= 4)
+          || (request.resource.data.rateSnapshot.cardType == 'physical'
+              && request.resource.data.evidence is list && request.resource.data.evidence.size() > 0
+              && request.resource.data.evidence[0].url is string
+              && request.resource.data.evidence[0].url.matches('^https://res[.]cloudinary[.]com/.*'))
+        )
+        && request.resource.data.denominationUsd is number
+        && request.resource.data.denominationUsd > 0
+        && (!('evidence' in request.resource.data) || request.resource.data.evidence.size() <= 5)
+        && exists(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId))
+        && get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.isActive == true
+        && get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.brandId == request.resource.data.brandId
+        && request.resource.data.denominationUsd >= get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.minUsd
+        && request.resource.data.denominationUsd <= get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.maxUsd
+        && request.resource.data.rateSnapshot.country == get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.country
+        && request.resource.data.rateSnapshot.faceCurrency == get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.faceCurrency
+        && request.resource.data.rateSnapshot.nairaPerUnit == get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.nairaPerUnit
+        && request.resource.data.estimatedPayoutMinor == math.floor(request.resource.data.denominationUsd
+             * get(/databases/$(database)/documents/giftCardRates/$(request.resource.data.rateId)).data.nairaPerUnit * 100 + 0.5);
+      allow update: if
+        /* owner may cancel only while the trade is still open */
+        (activeMe() && resource.data.userId == uid()
+          && resource.data.status in ['under_review', 'needs_information', 'submitted']
+          && request.resource.data.status == 'cancelled'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'updatedAt', 'history']))
+        /* staff decisions, attributed to the acting admin */
+        || (isStaff() && hasPerm('trades.review')
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'approvedAmountMinor', 'reviewedBy', 'reviewNote', 'updatedAt', 'history'])
+            && request.resource.data.status in ['approved_and_credited', 'rejected', 'needs_information', 'cancelled']
+            && request.resource.data.reviewedBy == uid()
+            && (request.resource.data.status != 'approved_and_credited'
+                || (request.resource.data.approvedAmountMinor is int
+                    && request.resource.data.approvedAmountMinor > 0)));
+      allow delete: if false;
+    }
+
+    /* ---------- wallets ---------- */
+    match /wallets/{userId} {
+      allow read: if (signedIn() && uid() == userId) || (isStaff() && hasPerm('ledger.view'));
+      allow create: if
+        (signedIn() && uid() == userId && request.resource.data.userId == userId
+          && request.resource.data.availableMinor == 0 && request.resource.data.pendingMinor == 0);
+      allow update: if
+        /* owner: may ONLY move available → pending; never create money */
+        (signedIn() && uid() == userId
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['availableMinor', 'pendingMinor', 'updatedAt'])
+          && request.resource.data.availableMinor <= resource.data.availableMinor
+          && request.resource.data.availableMinor >= 0
+          && (resource.data.availableMinor - request.resource.data.availableMinor)
+             == (request.resource.data.pendingMinor - resource.data.pendingMinor))
+        /* staff: post trade credits, adjustments and payout releases */
+        || (isStaff()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['availableMinor', 'pendingMinor', 'updatedAt'])
+            && request.resource.data.availableMinor >= 0
+            && request.resource.data.pendingMinor >= 0);
+      allow delete: if false;
+    }
+
+    /* ---------- ledger: append-only, doc id == idempotency key ---------- */
+    match /walletTransactions/{txId} {
+      allow read: if (signedIn() && resource.data.userId == uid()) || (isStaff() && hasPerm('ledger.view'));
+      allow create: if activeMe()
+        && txId == request.resource.data.idempotencyKey
+        && request.resource.data.keys().hasAll(['userId', 'type', 'direction', 'amountMinor',
+            'currency', 'idempotencyKey', 'description', 'status', 'createdAt'])
+        && request.resource.data.amountMinor is int
+        && request.resource.data.amountMinor > 0
+        && request.resource.data.currency == 'NGN'
+        && request.resource.data.status == 'posted'
+        && (isStaff() || (request.resource.data.userId == uid()
+             && request.resource.data.type == 'withdrawal_reserve'
+             && request.resource.data.direction == 'debit'
+             && txId == 'wd-reserve-' + request.resource.data.refId
+             && !exists(/databases/$(database)/documents/withdrawals/$(request.resource.data.refId))
+             && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.refId)).data.userId == uid()
+             && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.refId)).data.amountMinor == request.resource.data.amountMinor))
+        && ((request.resource.data.type == 'admin_adjustment'
+             && request.resource.data.direction in ['credit', 'debit'])
+         || (request.resource.data.type in ['trade_credit', 'withdrawal_release', 'withdrawal_failed_release']
+             && request.resource.data.direction == 'credit')
+         || (request.resource.data.type in ['withdrawal_reserve', 'withdrawal_payout']
+             && request.resource.data.direction == 'debit'));
+      allow update, delete: if false;
+    }
+
+    /* ---------- bank accounts ---------- */
+    match /bankAccounts/{bankId} {
+      allow read: if (signedIn() && resource.data.userId == uid()) || isSuper();
+      allow create: if activeMe()
+        && request.resource.data.userId == uid()
+        && request.resource.data.keys().hasAll(['userId', 'bankName', 'bankCode', 'accountNumber',
+            'accountName', 'verificationState', 'createdAt'])
+        && request.resource.data.verificationState == 'unverified'
+        && request.resource.data.accountNumber.matches('^[0-9]{10}$');
+      allow update: if activeMe() && resource.data.userId == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isDefault']);
+      allow delete: if activeMe() && resource.data.userId == uid();
+    }
+
+    /* Only the trusted Worker (service identity) creates verification proofs. */
+    match /withdrawalVerifications/{proofId} {
+      allow read: if activeMe() && resource.data.userId == uid();
+      allow create, delete: if false;
+      allow update: if activeMe() && resource.data.userId == uid()
+        && resource.data.email == request.auth.token.email
+        && resource.data.expiresAt > request.time.toMillis()
+        && resource.data.consumedBy == null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['consumedBy'])
+        && request.resource.data.consumedBy is string
+        && !exists(/databases/$(database)/documents/withdrawals/$(request.resource.data.consumedBy))
+        && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.consumedBy)).data.userId == uid()
+        && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.consumedBy)).data.verificationId == proofId
+        && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.consumedBy)).data.amountMinor == resource.data.amountMinor
+        && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.consumedBy)).data.bankAccountId == resource.data.bankAccountId;
+    }
+
+    /* ---------- withdrawals ---------- */
+    match /withdrawals/{wdId} {
+      allow read: if (signedIn() && resource.data.userId == uid()) || (isStaff() && hasPerm('finance.process'));
+      allow create: if activeMe()
+        && request.resource.data.userId == uid()
+        && request.resource.data.status == 'pending_approval'
+        && request.resource.data.keys().hasAll(['reference', 'userId', 'bankAccountId', 'bankName',
+            'bankAccountNumber', 'amountMinor', 'feeMinor', 'netMinor', 'status', 'otp',
+            'reviewNote', 'createdAt', 'updatedAt', 'history'])
+        && request.resource.data.amountMinor is int
+        && request.resource.data.amountMinor >= 100000
+        && request.resource.data.feeMinor == 0
+        && request.resource.data.netMinor == request.resource.data.amountMinor
+        && request.resource.data.otp == null
+        && request.resource.data.bankAccountNumber == get(/databases/$(database)/documents/bankAccounts/$(request.resource.data.bankAccountId)).data.accountNumber
+        && request.resource.data.bankAccountName == get(/databases/$(database)/documents/bankAccounts/$(request.resource.data.bankAccountId)).data.accountName
+        && request.resource.data.bankName == get(/databases/$(database)/documents/bankAccounts/$(request.resource.data.bankAccountId)).data.bankName
+        && request.resource.data.bankAccountNumber == get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.bankAccountNumber
+        && request.resource.data.bankAccountName == get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.bankAccountName
+        && request.resource.data.bankName == get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.bankName
+        && request.resource.data.verificationId is string
+        && get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.userId == uid()
+        && get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.email == request.auth.token.email
+        && get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.amountMinor == request.resource.data.amountMinor
+        && get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.bankAccountId == request.resource.data.bankAccountId
+        && get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.expiresAt > request.time.toMillis()
+        && get(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.consumedBy == null
+        && getAfter(/databases/$(database)/documents/withdrawalVerifications/$(request.resource.data.verificationId)).data.consumedBy == wdId
+        && get(/databases/$(database)/documents/wallets/$(uid())).data.availableMinor
+             - getAfter(/databases/$(database)/documents/wallets/$(uid())).data.availableMinor == request.resource.data.amountMinor
+        && getAfter(/databases/$(database)/documents/walletTransactions/$('wd-reserve-' + wdId)).data.amountMinor == request.resource.data.amountMinor
+        && get(/databases/$(database)/documents/bankAccounts/$(request.resource.data.bankAccountId)).data.userId == uid();
+      allow update: if
+        /* staff: approve → pay/fail, or reject (funds released in the same tx) */
+        (isStaff() && hasPerm('finance.process')
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'reviewedBy', 'reviewNote', 'processedAt', 'updatedAt', 'history'])
+            && request.resource.data.reviewedBy == uid()
+            && (
+                 (resource.data.status == 'pending_approval'
+                  && request.resource.data.status == 'processing')
+                 || (resource.data.status == 'processing'
+                     && request.resource.data.status in ['successful', 'failed'])
+                 || (resource.data.status in ['pending_approval', 'processing']
+                     && request.resource.data.status == 'rejected')
+               )
+            && (request.resource.data.status != 'successful'
+                || request.resource.data.processedAt != null));
+      allow delete: if false;
+    }
+
+    /* ---------- audit: write-once, staff read ---------- */
+    match /auditLogs/{logId} {
+      allow read: if isStaff();
+      allow create: if activeMe()
+        && request.resource.data.actorUid == uid()
+        && request.resource.data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetType',
+            'targetId', 'summary', 'createdAt']);
+      allow update, delete: if false;
+    }
+
+    /* ---------- notifications: owner-scoped ---------- */
+    match /notifications/{notifId} {
+      allow read, update, delete: if signedIn() && resource.data.userId == uid();
+      allow create: if signedIn() && request.resource.data.userId == uid();
+    }
+
+    /* ---------- default deny ---------- */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,82 @@
+/* ============================================================
+   SpeedyExchange — admin console (extends dashboard.css)
+   Dark editorial sidebar, denser tables
+   ============================================================ */
+
+body.admin .side { background: #101A15; border-right-color: #1E2C25; color: #DCE7E0; }
+body.admin .side .logo { color: #fff; }
+body.admin .side .logo-word span { color: var(--accent); }
+body.admin .side .side-label { color: #6E8177; }
+body.admin .side a.nav-item { color: #A9BEB2; }
+body.admin .side a.nav-item svg { color: #6E8177; }
+body.admin .side a.nav-item:hover { background: #1A2822; color: #fff; }
+body.admin .side a.nav-item.active { background: rgba(255, 181, 52, .12); color: var(--accent); }
+body.admin .side a.nav-item.active svg { color: var(--accent); }
+body.admin .side .side-foot { border-top-color: #1E2C25; }
+body.admin .side-user .who b { color: #fff; }
+body.admin .side-user .who span { color: #6E8177; }
+body.admin .side a.nav-item .badge-count { background: var(--red); color: #fff; }
+body.admin .topbar { background: rgba(246,243,236,.92); }
+
+body.admin .stat-card.alert { border-color: #F2DFAE; background: linear-gradient(180deg, #FFFDF6, var(--paper-2)); }
+
+/* admin tables a bit denser */
+body.admin .tbl td { padding: 11px 16px; font-size: 13.5px; }
+body.admin .tbl th { padding: 11px 16px; }
+
+/* action buttons in tables */
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line-2);
+  background: var(--paper-2); color: var(--ink-2); display: inline-grid; place-items: center;
+  cursor: pointer; transition: all .1s;
+}
+.icon-btn:hover { border-color: var(--ink); color: var(--ink); }
+.icon-btn.danger:hover { border-color: var(--red); color: var(--red); background: var(--red-050); }
+.icon-btn.green:hover { border-color: var(--green); color: var(--green); background: var(--green-050); }
+
+/* trade queue drawer */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(20,32,27,.45); z-index: 240; animation: fadeIn .15s; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); z-index: 245;
+  background: var(--paper); box-shadow: var(--shadow-lg); display: flex; flex-direction: column;
+  animation: drawerIn .2s ease;
+}
+@keyframes drawerIn { from { transform: translateX(30px); opacity: .6; } }
+.drawer-head { padding: 20px 24px; border-bottom: 1px solid var(--line); background: var(--paper-2); display: flex; align-items: flex-start; gap: 12px; }
+.drawer-head h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.drawer-head .x { margin-left: auto; }
+.drawer-body { padding: 20px 24px; overflow: auto; flex: 1; }
+.drawer-foot { padding: 16px 24px; border-top: 1px solid var(--line); background: var(--paper-2); display: flex; gap: 10px; flex-wrap: wrap; }
+.kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: 13.5px; }
+.kv dt { color: var(--ink-3); font-weight: 600; }
+.kv dd { margin: 0; font-weight: 550; }
+.evidence-thumb {
+  border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--paper-2) center/cover no-repeat;
+  height: 130px; cursor: zoom-in;
+}
+
+/* audit log */
+.audit-item { display: flex; gap: 13px; padding: 13px 20px; border-bottom: 1px solid var(--paper-3); font-size: 13.5px; }
+.audit-item:last-child { border-bottom: 0; }
+.audit-item .a-ico { width: 32px; height: 32px; border-radius: 9px; background: var(--paper-3); display: grid; place-items: center; color: var(--ink-2); flex: 0 0 auto; }
+.audit-item .a-main { flex: 1; min-width: 0; }
+.audit-item .a-main b { font-weight: 650; }
+.audit-item .a-main .a-meta { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+.audit-item time { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+
+/* role chips */
+.role-chip { font-size: 11.5px; font-weight: 650; padding: 3px 10px; border-radius: 999px; background: var(--paper-3); color: var(--ink-2); border: 1px solid var(--line); }
+.role-chip.super { background: var(--violet-050); color: var(--violet); border-color: #DCCBF5; }
+
+/* staff invite permissions matrix */
+.perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 13px; color: var(--ink-2); }
+.perm-grid label { display: flex; gap: 8px; align-items: center; }
+.perm-grid input { accent-color: var(--green); }
+
+@media (max-width: 720px) {
+  .kv { grid-template-columns: 1fr; gap: 2px 0; }
+  .kv dd { margin-bottom: 8px; }
+}
+/* public rate-model accent (naira per $1) */
+.rate-hi { color: var(--green); font-weight: 800; font-size: 15px; }

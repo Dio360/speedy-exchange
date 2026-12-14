@@ -1,0 +1,40 @@
+rules_version = '2';
+
+/* ============================================================
+   SpeedyExchange — Cloud Storage Rules
+   Gift card evidence is SECURITY-CRITICAL (blueprint §7):
+   · uploads only by the signed-in owner, into their own folder
+   · strict type/size validation (images only, ≤ 5 MB)
+   · reads restricted to the owner and trade-review admins
+   · no public access, ever
+   ============================================================ */
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function hasPerm(p) { return isAdmin() && p in request.auth.token.permissions; }
+
+    // Customer uploads: uploads/{uid}/{filename}
+    match /uploads/{userId}/{fileName} {
+      allow read: if uid() == userId || hasPerm('trades.review');
+      allow create: if uid() == userId
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow update, delete: if false; // evidence is immutable
+    }
+
+    // Brand logos (public read, managed by catalog admins)
+    match /brands/{fileName} {
+      allow read: if true;
+      allow write: if hasPerm('catalog.manage');
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

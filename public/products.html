@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#001D66">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <script src="js/experience.js"></script>
+  <title>Products — SpeedyExchange</title>
+  <meta name="description" content="Gift card brands SpeedyExchange buys: Apple/iTunes, Steam, Xbox, Google Play, Razer Gold, Amazon, PlayStation and more.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23001D66'/%3E%3Cpath d='M18 5 8 18h7l-1 9 10-13h-7z' fill='%23FF5C00'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/experience.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-area="public" data-page="products" data-root="">
+
+  <div id="siteHeader"></div>
+
+  <section class="section sec-dots" style="padding-bottom:44px">
+    <div class="container">
+      <div class="sec-eyebrow">Cards we trade</div>
+      <h1 class="display" style="font-size:clamp(32px,5vw,52px);margin:0 0 14px;color:var(--navy)">We buy these gift cards.</h1>
+      <p class="muted" style="font-size:16px;max-width:62ch">E-codes and physical cards from the brands Nigerians sell most. What we pay per dollar differs by brand and card type — see the live table on the <a href="rates.html" style="color:var(--orange);font-weight:600">rates page</a>.</p>
+    </div>
+  </section>
+
+  <section style="padding-bottom:70px">
+    <div class="container">
+      <div class="brand-grid" id="productsGrid">
+        <div class="empty-state">Loading brands…</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" style="background:var(--paper-3);border-block:1px solid var(--line)">
+    <div class="container-narrow">
+      <h2>Don't see your card?</h2>
+      <p>We approve new brands regularly. Ask us on WhatsApp and we'll review it.</p>
+      <a class="btn btn-primary btn-lg" href="contact.html">Talk to us</a>
+    </div>
+  </section>
+
+  <div id="siteFooter"></div>
+  <div id="toast-root"></div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/catalog-update.js"></script>
+  <script src="js/local-store.js"></script>
+  <script src="js/firebase.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

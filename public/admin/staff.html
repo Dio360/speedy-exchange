@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#001D66">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <script src="../js/experience.js"></script>
+  <title>Admin · Staff — SpeedyExchange</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314201B'/%3E%3Cpath d='M18 5 8 18h7l-1 9 10-13h-7z' fill='%23FFB534'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/experience.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="admin app-body" data-area="admin" data-page="staff" data-guard="admin" data-root="../">
+
+  <div class="app-shell">
+    <aside class="side" id="side"></aside>
+    <div class="app-main">
+      <header class="topbar" id="topbar"></header>
+      <main class="page page-wide" id="page">
+        <div class="filter-row">
+          <span class="tiny muted" style="margin-right:auto">Least privilege: staff can never grant their own roles. Role changes apply on next sign-in.</span>
+          <button class="btn btn-primary btn-sm" id="inviteBtn">+ Invite staff</button>
+        </div>
+        <div id="staffTable"><div class="empty-state">Loading…</div></div>
+      </main>
+    </div>
+  </div>
+  <div class="side-scrim" id="sideScrim"></div>
+  <div id="toast-root"></div>
+
+  <script src="../js/firebase-config.js"></script>
+  <script src="../js/catalog-update.js"></script>
+  <script src="../js/local-store.js"></script>
+  <script src="../js/firebase.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
